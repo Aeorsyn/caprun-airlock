@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>caprun Airlock — Is This Safe?</title>
+<style>
+  :root{--bg:#060b16;--card:#0d1526;--line:#1e293b;--txt:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at top,#0f1d3a 0%,#060b16 65%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:18px}
+  .wrap{max-width:760px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#10b981);display:grid;place-items:center;font-weight:800;color:#02101a;font-size:18px}
+  .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{background:#0f172a;border:1px solid var(--line);color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;text-decoration:none}
+  .pill:hover{border-color:var(--accent);color:var(--txt)}
+  h1{margin:0 0 6px;font-size:30px;letter-spacing:-.02em}
+  .sub{margin:0 0 20px;color:var(--muted);font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .tab{background:#091020;border:1px solid var(--line);color:var(--muted);padding:12px;border-radius:12px;font-weight:600;cursor:pointer;font-size:14px}
+  .tab.active{background:#0c2744;border-color:#38bdf8;color:#fff}
+  .pane{display:none}
+  .pane.active{display:block}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:220px;background:#050a14;border:1px solid #334155;color:#fff;padding:14px 16px;border-radius:12px;font-size:16px;outline:none}
+  input[type=text]:focus{border-color:#38bdf8}
+  .go{background:linear-gradient(135deg,#0284c7,#0ea5e9);border:none;color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+  .go:hover{filter:brightness(1.1)}
+  .drop{border:2px dashed #334155;border-radius:14px;padding:28px 18px;text-align:center;color:var(--muted);cursor:pointer;background:#070d1b}
+  .drop:hover{border-color:#38bdf8;color:#e2e8f0}
+  .opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--muted)}
+  .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  #result{margin-top:18px;display:none}
+  .verdict{border-radius:16px;padding:20px;border:2px solid}
+  .v-GREEN{background:rgba(16,185,129,.12);border-color:#10b981}
+  .v-YELLOW{background:rgba(245,158,11,.12);border-color:#f59e0b}
+  .v-RED{background:rgba(244,63,94,.14);border-color:#f43f5e}
+  .v-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.06em;margin-bottom:8px}
+  .b-GREEN{background:#10b981;color:#022c22}
+  .b-YELLOW{background:#f59e0b;color:#271702}
+  .b-RED{background:#f43f5e;color:#fff}
+  .v-head{font-size:22px;font-weight:800;margin:0 0 6px}
+  .v-adv{font-size:15px;color:#e2e8f0;margin:0 0 14px;line-height:1.45}
+  .box{background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.5}
+  .box ul{margin:6px 0 0;padding-left:18px}
+  details{margin-top:12px;font-size:12px;color:var(--muted)}
+  details pre{background:#020617;padding:10px;border-radius:8px;overflow:auto;color:#93c5fd}
+  .hist{margin-top:22px}
+  .hist h3{margin:0 0 10px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .h-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #131f36;font-size:13px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+  .d-GREEN{background:#10b981}.d-YELLOW{background:#f59e0b}.d-RED{background:#f43f5e}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <div style="font-weight:800;font-size:16px">caprun Airlock</div>
+        <div style="font-size:12px;color:var(--muted)" id="statusLine">Zero-JS Scam &amp; File Shield</div>
+      </div>
+    </div>
+    <div class="pills">
+      <button class="pill" onclick="syncLists()" id="syncBtn">Sync Scam Lists</button>
+      <button class="pill" onclick="switchHttps()" id="httpsBtn">HTTPS :8444</button>
+      <a class="pill" href="/api/https/ca.crt" download="caprun-airlock-ca.crt">Phone CA.crt</a>
+    </div>
+  </div>
+
+  <h1>Is This Safe?</h1>
+  <p class="sub">Check sketchy text links, QR codes, or unknown PDFs inside a zero-JavaScript airlock before opening them on your phone or computer.</p>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('link',this)">Paste a Link</button>
+      <button class="tab" onclick="setTab('qr',this)">Scan QR Code</button>
+      <button class="tab" onclick="setTab('file',this)">Check File / PDF</button>
+    </div>
+
+    <div id="pane-link" class="pane active">
+      <div class="row">
+        <input id="linkInput" type="text" placeholder="Paste any link (e.g. from a text message or email)..." onkeydown="if(event.key==='Enter')checkLink()">
+        <button class="go" onclick="checkLink()">Check Link</button>
+      </div>
+    </div>
+
+    <div id="pane-qr" class="pane">
+      <label class="drop" for="qrFile">
+        <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:4px">Upload a QR Screenshot or Take a Photo</div>
+        <div>Works on paper mail, parking meters, TV screens, or saved screenshots (PNG, JPG, WEBP)</div>
+        <input id="qrFile" type="file" accept="image/*" capture="environment" style="display:none" onchange="checkQr(this)">
+      </label>
+    </div>
+
+    <div id="pane-file" class="pane">
+      <label class="drop" for="anyFile">
+        <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:4px">Drop or Choose Any File or PDF</div>
+        <div>Catches poisoned PDFs, hidden scripts, disguised executables, and embedded scam links (up to 25 MB)</div>
+        <input id="anyFile" type="file" style="display:none" onchange="checkFile(this)">
+      </label>
+    </div>
+
+    <div class="opts">
+      <label><input type="checkbox" id="optAi" checked> Plain-English Local AI Explanation (:8080)</label>
+      <label><input type="checkbox" id="optTor"> Route link check through Tor Privacy Shield (:9150)</label>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="hist card" style="margin-top:20px">
+    <h3>Recent Checks</h3>
+    <div id="histList" style="color:var(--muted);font-size:13px">No checks yet.</div>
+  </div>
+</div>
+
+<script>
+function setTab(name, btn){
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-' + name).classList.add('active');
+}
+
+function showLoading(msg){
+  const r = document.getElementById('result');
+  r.style.display = 'block';
+  r.innerHTML = `<div class="card" style="text-align:center;padding:24px;color:#38bdf8;font-weight:600">${msg}</div>`;
+}
+
+function renderVerdict(d){
+  const r = document.getElementById('result');
+  r.style.display = 'block';
+  const badgeText = d.level === 'GREEN' ? 'SAFE' : (d.level === 'YELLOW' ? 'CAUTION' : 'DANGER / SCAM');
+  const ageLine = (d.domain_age_days !== null && d.domain_age_days !== undefined)
+    ? `<div style="font-size:13px;color:#cbd5e1;margin-bottom:8px">Website Age: <b>${d.domain_age_days} days</b> (registered ${d.registered_date || 'unknown'})</div>`
+    : '';
+  const aiBlock = d.ai_summary
+    ? `<div class="box"><b style="color:#38bdf8">Plain-English AI Summary</b><div style="white-space:pre-wrap;margin-top:6px">${esc(d.ai_summary)}</div></div>`
+    : '';
+  const reasonsList = (d.reasons || []).map(x => `<li>${esc(x)}</li>`).join('');
+  r.innerHTML = `
+    <div class="verdict v-${d.level}">
+      <span class="v-badge b-${d.level}">${badgeText} • RISK ${d.score}/100</span>
+      <h2 class="v-head">${esc(d.headline)}</h2>
+      <p class="v-adv">${esc(d.advice)}</p>
+      ${ageLine}
+      ${aiBlock}
+      <div class="box">
+        <b>What Airlock Found</b>
+        <ul>${reasonsList || '<li>No red flags detected.</li>'}</ul>
+      </div>
+      <details>
+        <summary style="cursor:pointer">Show Technical Details</summary>
+        <pre>${esc(JSON.stringify({ target: d.target, final_url: d.final_url, route: d.route_used, technical: d.technical, preview: d.safe_preview }, null, 2))}</pre>
+      </details>
+    </div>`;
+  loadStatus();
+}
+
+function esc(s){
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function checkLink(){
+  const url = (document.getElementById('linkInput').value || '').trim();
+  if(!url) return;
+  showLoading('Opening link safely inside Zero-JS Airlock & checking website age...');
+  const resp = await fetch('/api/check/link', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      url,
+      use_tor: document.getElementById('optTor').checked,
+      ask_ai: document.getElementById('optAi').checked
+    })
+  });
+  renderVerdict(await resp.json());
+}
+
+async function checkQr(input){
+  if(!input.files || !input.files[0]) return;
+  showLoading('Decoding QR code & inspecting destination inside Zero-JS Airlock...');
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  fd.append('use_tor', document.getElementById('optTor').checked ? '1' : '0');
+  fd.append('ask_ai', document.getElementById('optAi').checked ? '1' : '0');
+  const resp = await fetch('/api/check/qr', { method:'POST', body: fd });
+  input.value = '';
+  renderVerdict(await resp.json());
+}
+
+async function checkFile(input){
+  if(!input.files || !input.files[0]) return;
+  showLoading('Scanning file structure, PDF triggers, and embedded links...');
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  fd.append('ask_ai', document.getElementById('optAi').checked ? '1' : '0');
+  const resp = await fetch('/api/check/file', { method:'POST', body: fd });
+  input.value = '';
+  renderVerdict(await resp.json());
+}
+
+async function syncLists(){
+  const btn = document.getElementById('syncBtn');
+  btn.textContent = 'Syncing...';
+  const r = await fetch('/api/sync', { method:'POST' });
+  const d = await r.json();
+  btn.textContent = d.ok ? `Synced (${d.total} IOCs)` : 'Sync Failed';
+  loadStatus();
+}
+
+function switchHttps(){
+  if(location.protocol === 'https:') return;
+  location.href = 'https://' + location.hostname + ':8444' + location.pathname;
+}
+
+async function loadStatus(){
+  try{
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    document.getElementById('statusLine').textContent = `Blocklist: ${d.ioc_count} known scam/malware hosts`;
+    if(location.protocol === 'https:') document.getElementById('httpsBtn').textContent = 'HTTPS Locked';
+    const hl = document.getElementById('histList');
+    if(d.history && d.history.length){
+      hl.innerHTML = d.history.map(h =>
+        `<div class="h-row">
+          <div><span class="dot d-${h.level}"></span><b>[${h.kind}]</b> ${esc(h.target)}<div style="color:var(--muted);font-size:12px">${esc(h.headline)}</div></div>
+          <span style="color:var(--muted);font-size:12px">Risk ${h.score}</span>
+        </div>`
+      ).join('');
+    }
+  }catch(e){}
+}
+
+loadStatus();
+</script>
+</body>
+</html>
